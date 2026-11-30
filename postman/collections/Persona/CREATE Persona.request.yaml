@@ -1,0 +1,13 @@
+$kind: http-request
+url: http://127.0.0.1:8000/api/personas/
+method: POST
+body:
+  type: json
+  content: |-
+    {
+        "dni":"1234567",
+        "nombre":"Maria Lopez",
+        "fecha_nacimiento":"12/12/2000"
+
+    }
+order: 2000
