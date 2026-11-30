@@ -1,7 +1,8 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\AuthController;
 use App\Http\Controllers\PersonaController;
+use Illuminate\Support\Facades\Route;
 
 Route::get('/hola', function () {
     return response()->json([
@@ -10,11 +11,20 @@ Route::get('/hola', function () {
     ]);
 });
 
-Route::get('/personas', [PersonaController::class, 'index']);
-Route::get('/personas/{id}', [PersonaController::class, 'show'])
-    ->whereNumber('id');
-Route::post('/personas', [PersonaController::class, 'store']);
-Route::put('/personas/{id}', [PersonaController::class, 'update'])
-    ->whereNumber('id');
-Route::delete('/personas/{id}', [PersonaController::class, 'destroy'])
-    ->whereNumber('id');  
+Route::post('/login', [AuthController::class, 'login'])
+    ->middleware('throttle:6,1');
+
+Route::middleware(['auth:sanctum', 'throttle:60,1'])
+    ->group(function () {
+        Route::get('/me', [AuthController::class, 'me']);
+        Route::post('/logout', [AuthController::class, 'logout']);
+
+        Route::get('/personas', [PersonaController::class, 'index']);
+        Route::get('/personas/{id}', [PersonaController::class, 'show'])
+            ->whereNumber('id');
+        Route::post('/personas', [PersonaController::class, 'store']);
+        Route::put('/personas/{id}', [PersonaController::class, 'update'])
+            ->whereNumber('id');
+        Route::delete('/personas/{id}', [PersonaController::class, 'destroy'])
+            ->whereNumber('id');
+    });
