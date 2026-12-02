@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Estudiante;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class EstudianteController extends Controller
 {
@@ -38,5 +39,36 @@ class EstudianteController extends Controller
         $estudiante->save();
 
         return response()->json($estudiante, 201);
+    }
+
+    public function update(Request $request, int $id)
+    {
+        $estudiante = Estudiante::findOrFail($id);
+
+        $datos = $request->validate([
+            'numero_cuenta' => [
+                'required',
+                'regex:/^[0-9]{11}$/',
+                Rule::unique('estudiantes', 'numero_cuenta')->ignore($estudiante),
+            ],
+            'nombre' => ['required', 'string', 'max:100'],
+            'carrera' => ['required', 'string', 'max:100'],
+            'correo' => [
+                'required',
+                'email',
+                'max:100',
+                Rule::unique('estudiantes', 'correo')->ignore($estudiante),
+            ],
+            'fecha_ingreso' => ['required', 'date', 'before_or_equal:today'],
+        ]);
+
+        $estudiante->numero_cuenta = $datos['numero_cuenta'];
+        $estudiante->nombre = $datos['nombre'];
+        $estudiante->carrera = $datos['carrera'];
+        $estudiante->correo = $datos['correo'];
+        $estudiante->fecha_ingreso = $datos['fecha_ingreso'];
+        $estudiante->save();
+
+        return response()->json($estudiante, 200);
     }
 }
