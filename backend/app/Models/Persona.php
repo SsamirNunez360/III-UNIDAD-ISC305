@@ -31,4 +31,9 @@ class Persona extends ModelBase
     {
         return $this->hasOne(Perfil::class, 'persona_id');
     }
+    
+    public function telefonos()
+    {
+        return $this->hasMany(Telefono::class, 'persona_id');
+    }
 }

@@ -21,6 +21,21 @@ class PersonaController extends Controller
         return response()->json($persona, 200);
     }
 
+    public function perfil(int $id)
+    {
+        $persona = Persona::findOrFail($id);
+        $perfil = $persona->perfil; // Perfil o null
+        $direccion = $persona->perfil?->direccion;
+        $dueno = $perfil?->persona;
+
+        return response()->json([
+            'persona' => $persona,
+            'perfil' => $perfil,
+            'direccion' => $direccion,
+            'dueno' => $dueno,
+        ], 200);
+    }
+
     public function store(Request $request)
     {
         $datos = $request->validate([

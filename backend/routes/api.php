@@ -22,8 +22,8 @@ Route::middleware(['auth:sanctum', 'throttle:60,1'])
         Route::get('/personas', [PersonaController::class, 'index']);
         Route::get('/personas/papelera', [PersonaController::class, 'papelera']);
         Route::get('/personas/{id}', [PersonaController::class, 'show'])
-
-        
+            ->whereNumber('id');
+        Route::get('/personas/{id}/perfil', [PersonaController::class, 'perfil'])
             ->whereNumber('id');
         Route::post('/personas', [PersonaController::class, 'store']);
         Route::put('/personas/{id}', [PersonaController::class, 'update'])
