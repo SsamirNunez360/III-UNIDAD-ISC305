@@ -26,4 +26,9 @@ class Persona extends ModelBase
     {
         return $this->belongsTo(User::class, 'deleted_by');
     }
+
+    public function perfil()
+    {
+        return $this->hasOne(Perfil::class, 'persona_id');
+    }
 }
