@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Persona;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
@@ -15,9 +16,10 @@ class PersonaController extends Controller
         return response()->json($personas, 200);
     }
 
-    public function show(int $id)
+    public function show(int $id): JsonResponse
     {
-        $persona = Persona::findOrFail($id);
+        $persona = Persona::with(['perfil', 'telefonos', 'cursos'])->findOrFail($id);
+
         return response()->json($persona, 200);
     }
 
