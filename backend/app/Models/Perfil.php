@@ -9,7 +9,6 @@ class Perfil extends ModelBase
     protected $table = 'perfiles';
 
     protected $fillable = [
-        'persona_id',
         'direccion',
         'ocupacion',
     ];
