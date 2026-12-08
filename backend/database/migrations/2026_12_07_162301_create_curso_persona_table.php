@@ -13,6 +13,13 @@ return new class extends Migration
     {
         Schema::create('curso_persona', function (Blueprint $table) {
             $table->id();
+            $table->foreignId('persona_id')
+                ->constrained('personas')
+                ->restrictOnDelete();
+            $table->foreignId('curso_id')
+                ->constrained('cursos')
+                ->restrictOnDelete();
+            $table->unique(['persona_id', 'curso_id']);
             $table->timestamps();
         });
     }

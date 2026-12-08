@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 class Persona extends ModelBase
 {
@@ -31,9 +32,15 @@ class Persona extends ModelBase
     {
         return $this->hasOne(Perfil::class, 'persona_id');
     }
-    
+
     public function telefonos()
     {
         return $this->hasMany(Telefono::class, 'persona_id');
+    }
+
+    public function cursos(): BelongsToMany
+    {
+        return $this->belongsToMany(Curso::class, 'curso_persona', 'persona_id', 'curso_id')
+            ->withTimestamps();
     }
 }
