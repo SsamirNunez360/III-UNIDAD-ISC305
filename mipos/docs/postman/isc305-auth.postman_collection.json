@@ -1,0 +1,132 @@
+{
+  "info": {
+    "name": "MiPOS · Autenticación y Productos ISC305",
+    "description": "Inicia sesión con una cuenta existente y copia el token devuelto a la variable local token. El token vence a las dos horas.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://localhost:8000" },
+    { "key": "email", "value": "" },
+    { "key": "password", "value": "" },
+    { "key": "token", "value": "" },
+    { "key": "producto_id", "value": "" }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+  },
+  "item": [
+    {
+      "name": "Iniciar sesión",
+      "request": {
+        "auth": { "type": "noauth" },
+        "method": "POST",
+        "header": [
+          { "key": "Accept", "value": "application/json" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"{{password}}\"\n}",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": "{{base_url}}/api/login",
+        "description": "200 con token, token_type y expires_at. 422 si faltan datos o las credenciales son incorrectas. 429 al superar seis intentos por minuto."
+      }
+    },
+    {
+      "name": "Consultar mi perfil",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Accept", "value": "application/json" }],
+        "url": "{{base_url}}/api/me",
+        "description": "200 con id, name y email. 401 si el token falta, venció o fue revocado."
+      }
+    },
+    {
+      "name": "Revocar el token actual",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Accept", "value": "application/json" }],
+        "url": "{{base_url}}/api/logout",
+        "description": "204 sin cuerpo. Una consulta posterior con ese token devuelve 401."
+      }
+    },
+    {
+      "name": "Productos",
+      "description": "Use un token de Sanctum. Después de crear un producto, copie data.id a producto_id. Respuestas comunes: 401 sin token válido, 422 datos inválidos, 404 para un producto inexistente o archivado y 429 por exceso de solicitudes.",
+      "item": [
+        {
+          "name": "Buscar y listar productos activos",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{base_url}}/api/productos?q=arroz&estado=activos&page=1&per_page=15",
+            "description": "200 con data, links y meta. Puede agregar fecha_desde y fecha_hasta en formato AAAA-MM-DD."
+          }
+        },
+        {
+          "name": "Consultar papelera",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{base_url}}/api/productos?estado=archivados&page=1&per_page=15"
+          }
+        },
+        {
+          "name": "Consultar producto",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{base_url}}/api/productos/{{producto_id}}"
+          }
+        },
+        {
+          "name": "Crear producto",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Arroz integral\",\n  \"codigo_interno\": \"AR-POSTMAN-01\",\n  \"codigo_barras\": null\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{base_url}}/api/productos",
+            "description": "201 con el producto. 422 si el código ya está en uso. Ajuste el código de ejemplo antes de repetir el alta."
+          }
+        },
+        {
+          "name": "Editar producto",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Accept", "value": "application/json" }, { "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Arroz integral 1 kg\",\n  \"codigo_interno\": \"AR-POSTMAN-01\",\n  \"codigo_barras\": null\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": "{{base_url}}/api/productos/{{producto_id}}"
+          }
+        },
+        {
+          "name": "Archivar producto",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{base_url}}/api/productos/{{producto_id}}",
+            "description": "204 sin cuerpo. El producto se conserva en la papelera."
+          }
+        },
+        {
+          "name": "Restaurar producto",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{base_url}}/api/productos/{{producto_id}}/restaurar",
+            "description": "200 con el producto activo. 404 si no se encuentra en la papelera."
+          }
+        }
+      ]
+    }
+  ]
+}
